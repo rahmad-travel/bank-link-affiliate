@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank Link Affiliate — RAHMAD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#17100c;color:#f5e9e2}
+header{padding:16px;background:linear-gradient(135deg,#2a160b,#17100c);position:sticky;top:0;z-index:5;border-bottom:1px solid #3a2417}
+h1{margin:0;font-size:22px}h1 span{color:#ff7a1a}.sub{color:#c9a68f;font-size:13px;margin-top:4px}
+main{max-width:1100px;margin:auto;padding:14px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #4a2d1b;background:#241610;color:#fff;font-size:15px}
+button{padding:11px 14px;border:0;border-radius:10px;background:#ff7a1a;color:#fff;font-weight:700;cursor:pointer}
+button.alt{background:#332016;color:#ffb37a;border:1px solid #5a3520}button.small{padding:7px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.stat{background:#241610;border:1px solid #3a2417;border-radius:12px;padding:12px}.stat b{font-size:24px;color:#ff9a4d;display:block}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0}.chip{white-space:nowrap;padding:8px 12px;border-radius:999px;background:#241610;border:1px solid #4a2d1b;color:#f0c9ae;cursor:pointer}
+.chip.on{background:#ff7a1a;color:#fff;border-color:#ff7a1a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.card{background:#241610;border:1px solid #3a2417;border-radius:14px;overflow:hidden}
+.card img{width:100%;height:140px;object-fit:cover;background:#332016;display:block}
+.noimg{height:140px;display:flex;align-items:center;justify-content:center;font-size:44px;background:#332016}
+.card .b{padding:10px}.name{font-weight:700;font-size:14px;min-height:36px}.meta{font-size:12px;color:#c9a68f;margin:5px 0}
+.komisi{display:inline-block;background:#123524;color:#5eeaa0;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.warn{display:inline-block;background:#4a2a10;color:#ffb37a;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.card .acts{display:flex;gap:6px;margin-top:8px}.card .acts button{flex:1}
+.panel{background:#20130d;border:1px solid #3a2417;border-radius:14px;padding:14px;margin:14px 0}
+.panel h2{margin:0 0 10px;font-size:17px}.hint{font-size:13px;color:#c9a68f;line-height:1.5}
+label{font-size:13px;color:#e8bfa3;display:block;margin:8px 0 4px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#ff7a1a;color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;display:none;z-index:9}
+.empty{text-align:center;color:#c9a68f;padding:34px 10px}
+</style></head><body>
+<header><h1>🏦 Bank Link <span>Affiliate</span></h1>
+<div class="sub">Kumpulin link produk semua kategori di sini. Nanti Muse ambil dari bank ini, nggak perlu masuk Shopee lagi.</div></header>
+<main>
+<div class="stats">
+<div class="stat"><b id="sTotal">0</b>Total produk</div>
+<div class="stat"><b id="sSiap">0</b>Siap pakai (ada link)</div>
+<div class="stat"><b id="sBelum">0</b>Belum ada link</div>
+<div class="stat"><b id="sKat">0</b>Kategori terisi</div>
+</div>
+
+<input id="cari" placeholder="🔎 Cari produk… mis. parfum, lotion, casing">
+<div class="chips" id="chips"></div>
+<div class="row">
+<select id="urut"><option value="komisi">Urut: Komisi tertinggi</option><option value="baru">Urut: Terbaru</option><option value="hargaAsc">Urut: Harga termurah</option><option value="hargaDesc">Urut: Harga termahal</option><option value="nama">Urut: Nama A–Z</option></select>
+<button class="alt" onclick="acak()">🎲 Ambil Acak (siap pakai)</button>
+</div>
+<div id="grid" class="grid"></div>
+<div id="kosong" class="empty" style="display:none">Belum ada produk di kategori ini.<br>Tambahkan lewat form di bawah 👇</div>
+
+<div class="panel"><h2>➕ Tambah Produk</h2>
+<label>Nama produk *</label><input id="fNama" placeholder="mis. Parfum Scent Lovella Aghniya">
+<div class="row"><div><label>Kategori</label><select id="fKat"></select></div>
+<div><label>Harga (Rp)</label><input id="fHarga" type="number" inputmode="numeric" placeholder="10000"></div>
+<div><label>Komisi %</label><input id="fKomisi" type="number" inputmode="decimal" placeholder="10"></div></div>
+<label>Link affiliate Shopee (shope.ee / s.shopee.co.id) *</label><input id="fLink" placeholder="https://shope.ee/xxxxxx">
+<label>Link foto produk (boleh kosong)</label><input id="fFoto" placeholder="https://…jpg">
+<label>Catatan (boleh kosong)</label><input id="fCatatan" placeholder="mis. diskon 60%, Mall, laris">
+<p><button onclick="tambah()" style="width:100%">Simpan ke Bank Link</button></p>
+<div class="hint">Cara dapat link: buka aplikasi Shopee Affiliate → pilih produk → <b>Bagikan / Salin Link</b> → tempel di sini. Satu produk sekali isi, sesudah itu tinggal ambil.</div>
+</div>
+
+<div class="panel"><h2>📥 Isi Banyak Sekaligus</h2>
+<div class="hint">Tempel banyak baris, satu produk per baris, format:<br><b>Nama | Kategori | Harga | Komisi% | Link</b><br>Contoh:<br>Parfum Lovella | Kecantikan | 10000 | 15 | https://shope.ee/abc<br>Kaos Polo | Pakaian Pria | 106650 | 8 | https://shope.ee/def</div>
+<label>Tempel di sini</label><textarea id="bulk" rows="6" placeholder="Nama | Kategori | Harga | Komisi% | Link"></textarea>
+<p><button onclick="imporBulk()" style="width:100%">Masukkan Semua</button></p>
+</div>
+
+<div class="panel"><h2>💾 Cadangan &amp; Pindah HP</h2>
+<div class="hint">Data tersimpan di HP/browser ini. Unduh cadangan rutin, atau kirim file cadangan ke Muse supaya Muse bisa ambil link dari bank ini.</div>
+<p class="row"><button class="alt" onclick="unduh()">⬇️ Unduh Cadangan</button>
+<button class="alt" onclick="document.getElementById('fileImpor').click()">⬆️ Pulihkan Cadangan</button></p>
+<input type="file" id="fileImpor" accept=".json" style="display:none" onchange="imporFile(event)">
+<p><button class="alt" style="width:100%" onclick="salinSemua()">📋 Salin Semua Link Siap Pakai</button></p>
+</div>
+</main><div id="toast"></div>
+<script>
+const KATEGORI=["Pakaian Wanita","Ibu & Anak","Kecantikan","Perawatan Tubuh","Sepatu & Sandal","Tas & Dompet","Elektronik","Dapur & Rumah","Makanan & Minuman","Kesehatan","Mainan & Edukasi","Aksesoris","Pakaian Pria","Olahraga & Outdoor","Hewan Peliharaan","Lainnya"];
+const SEED=[
+["Vaseline UV Extra Brightening Twinpack 2x400ML","Perawatan Tubuh",85600,0,"","","diskon 37%"],
+["BEAUTY TALK AHA Collagen Body Booster 100ML","Perawatan Tubuh",19250,0,"","","diskon 65%"],
+["HARVA Shampoo Ginseng 600ML","Perawatan Tubuh",27125,0,"","","diskon 67%"],
+["Hampers Kado Cowok LSgiftbox","Aksesoris",19999,0,"","","diskon 75%"],
+["IBS Brightening Face Wash For Men","Kecantikan",24519,0,"","","diskon 67%"],
+["Kaos Polo Waffle Winara 2 Pcs","Pakaian Pria",106650,0,"","","diskon 64%"],
+["Parfum Scent Lovella Aghniya","Kecantikan",10000,0,"","","diskon 60%"],
+["Jelly Color Case Samsung","Elektronik",20499,0,"","","diskon 52%"],
+["FOOTER Spray Anti Bau Kaki/Sepatu","Kesehatan",10395,0,"","","diskon 31%"],
+["KINOKI Detox Foot Pads","Kesehatan",0,0,"","",""]
+].map((a,i)=>({id:"seed"+i,nama:a[0],kategori:a[1],harga:a[2],komisi:a[3],link:a[4],foto:a[5],catatan:a[6],ts:Date.now()-i}));
+let data;
+try{data=JSON.parse(localStorage.getItem("bankLinkAffiliate")||"null")}catch(e){data=null}
+if(!Array.isArray(data)){data=SEED;simpan()}
+let katAktif="Semua";
+function simpan(){localStorage.setItem("bankLinkAffiliate",JSON.stringify(data))}
+function rp(n){return n?("Rp"+Number(n).toLocaleString("id-ID")):"—"}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+ const fKat=document.getElementById("fKat");
+ if(!fKat.options.length)fKat.innerHTML=KATEGORI.map(k=>`<option>${k}</option>`).join("");
+ const chips=document.getElementById("chips");
+ chips.innerHTML=["Semua",...KATEGORI].map(k=>{
+   const n=k==="Semua"?data.length:data.filter(d=>d.kategori===k).length;
+   return `<div class="chip ${katAktif===k?"on":""}" onclick="katAktif='${k}';render()">${k} (${n})</div>`}).join("");
+ document.getElementById("sTotal").textContent=data.length;
+ document.getElementById("sSiap").textContent=data.filter(d=>d.link).length;
+ document.getElementById("sBelum").textContent=data.filter(d=>!d.link).length;
+ document.getElementById("sKat").textContent=new Set(data.map(d=>d.kategori)).size;
+ const q=document.getElementById("cari").value.toLowerCase();
+ let list=data.filter(d=>(katAktif==="Semua"||d.kategori===katAktif)&&d.nama.toLowerCase().includes(q));
+ const u=document.getElementById("urut").value;
+ list.sort((a,b)=>u==="komisi"?(b.komisi-a.komisi):u==="baru"?(b.ts-a.ts):u==="hargaAsc"?(a.harga-b.harga):u==="hargaDesc"?(b.harga-a.harga):a.nama.localeCompare(b.nama));
+ document.getElementById("kosong").style.display=list.length?"none":"block";
+ document.getElementById("grid").innerHTML=list.map(d=>`<div class="card">
+  ${d.foto?`<img src="${esc(d.foto)}" onerror="this.outerHTML='<div class=noimg>🛍️</div>'">`:`<div class="noimg">🛍️</div>`}
+  <div class="b"><div class="name">${esc(d.nama)}</div>
+  <div class="meta">${esc(d.kategori)} • ${rp(d.harga)}${d.catatan?" • "+esc(d.catatan):""}</div>
+  ${d.komisi?`<span class="komisi">Komisi ${d.komisi}%</span>`:""}
+  ${d.link?"":`<span class="warn">Belum ada link</span>`}
+  <div class="acts">
+   ${d.link?`<button class="small" onclick="salin('${d.id}')">📋 Salin Link</button>`:`<button class="small" onclick="isiLink('${d.id}')">🔗 Isi Link</button>`}
+   <button class="small alt" onclick="hapus('${d.id}')">Hapus</button>
+  </div></div></div>`).join("");
+}
+function salin(id){const d=data.find(x=>x.id===id);navigator.clipboard.writeText(d.link).then(()=>toast("Link tersalin ✅"))}
+function isiLink(id){const d=data.find(x=>x.id===id);const l=prompt("Tempel link affiliate untuk:\n"+d.nama);if(l&&l.trim()){d.link=l.trim();simpan();render();toast("Link tersimpan ✅")}}
+function hapus(id){const d=data.find(x=>x.id===id);if(confirm("Hapus "+d.nama+"?")){data=data.filter(x=>x.id!==id);simpan();render()}}
+function tambah(){
+ const nama=document.getElementById("fNama").value.trim(),link=document.getElementById("fLink").value.trim();
+ if(!nama)return toast("Nama produk wajib diisi");
+ if(data.some(d=>link&&d.link===link))return toast("Link itu sudah ada di bank ⚠️");
+ data.unshift({id:"p"+Date.now(),nama,kategori:document.getElementById("fKat").value,
+  harga:+document.getElementById("fHarga").value||0,komisi:+document.getElementById("fKomisi").value||0,
+  link,foto:document.getElementById("fFoto").value.trim(),catatan:document.getElementById("fCatatan").value.trim(),ts:Date.now()});
+ simpan();["fNama","fHarga","fKomisi","fLink","fFoto","fCatatan"].forEach(i=>document.getElementById(i).value="");
+ render();toast("Masuk bank link ✅");window.scrollTo({top:0,behavior:"smooth"});
+}
+function imporBulk(){
+ const baris=document.getElementById("bulk").value.split("\n").map(s=>s.trim()).filter(Boolean);
+ let masuk=0,lewat=0;
+ baris.forEach(b=>{const p=b.split("|").map(s=>s.trim());
+  if(p.length<5||!p[0]||!p[4]){lewat++;return}
+  if(data.some(d=>d.link===p[4])){lewat++;return}
+  data.unshift({id:"p"+Date.now()+Math.random(),nama:p[0],
+   kategori:KATEGORI.find(k=>k.toLowerCase()===p[1].toLowerCase())||"Lainnya",
+   harga:+p[2].replace(/\D/g,"")||0,komisi:+p[3].replace(/[^\d.]/g,"")||0,link:p[4],foto:"",catatan:"",ts:Date.now()});
+  masuk++});
+ simpan();render();document.getElementById("bulk").value="";
+ toast(masuk+" produk masuk"+(lewat?", "+lewat+" dilewati":"")+" ✅");
+}
+function acak(){
+ const siap=data.filter(d=>d.link&&(katAktif==="Semua"||d.kategori===katAktif));
+ if(!siap.length)return toast("Belum ada produk siap pakai di sini");
+ const d=siap[Math.floor(Math.random()*siap.length)];
+ navigator.clipboard.writeText(d.link);
+ alert("🎲 Dapat:\n\n"+d.nama+"\n"+d.kategori+" • "+rp(d.harga)+(d.komisi?" • Komisi "+d.komisi+"%":"")+"\n\nLink sudah tersalin:\n"+d.link);
+}
+function salinSemua(){
+ const siap=data.filter(d=>d.link);
+ if(!siap.length)return toast("Belum ada link siap pakai");
+ navigator.clipboard.writeText(siap.map(d=>d.nama+" | "+d.kategori+" | "+rp(d.harga)+" | Komisi "+(d.komisi||0)+"% | "+d.link).join("\n"));
+ toast(siap.length+" link tersalin ✅");
+}
+function unduh(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="bank-link-affiliate.json";a.click();toast("Cadangan terunduh ✅");
+}
+function imporFile(ev){
+ const f=ev.target.files[0];if(!f)return;
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d))throw 0;
+  if(confirm("Pulihkan "+d.length+" produk? Data sekarang diganti.")){data=d;simpan();render();toast("Berhasil dipulihkan ✅")}}
+ catch(e){toast("File cadangan tidak valid ⚠️")}});
+}
+document.getElementById("cari").addEventListener("input",render);
+document.getElementById("urut").addEventListener("change",render);
+render();
+</script></body></html>
