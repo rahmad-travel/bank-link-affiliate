@@ -30,7 +30,7 @@ label{font-size:13px;color:#e8bfa3;display:block;margin:8px 0 4px}
 .empty{text-align:center;color:#c9a68f;padding:34px 10px}
 </style></head><body>
 <header><h1>🏦 Bank Link <span>Affiliate</span></h1>
-<div class="sub">Kumpulin link produk semua kategori di sini. Nanti Muse ambil dari bank ini, nggak perlu masuk Shopee lagi.</div></header>
+<div class="sub">Kumpulin link produk semua kategori TikTok Shop &amp; Shopee di sini. Nanti Muse ambil dari bank ini, nggak perlu masuk aplikasi lagi. Slot produk yang belum ada link tinggal tap “Isi Link”.</div></header>
 <main>
 <div class="stats">
 <div class="stat"><b id="sTotal">0</b>Total produk</div>
@@ -53,7 +53,7 @@ label{font-size:13px;color:#e8bfa3;display:block;margin:8px 0 4px}
 <div class="row"><div><label>Kategori</label><select id="fKat"></select></div>
 <div><label>Harga (Rp)</label><input id="fHarga" type="number" inputmode="numeric" placeholder="10000"></div>
 <div><label>Komisi %</label><input id="fKomisi" type="number" inputmode="decimal" placeholder="10"></div></div>
-<label>Link affiliate Shopee (shope.ee / s.shopee.co.id) *</label><input id="fLink" placeholder="https://shope.ee/xxxxxx">
+<label>Link affiliate TikTok Shop / Shopee *</label><input id="fLink" placeholder="Tempel link affiliate di sini">
 <label>Link foto produk (boleh kosong)</label><input id="fFoto" placeholder="https://…jpg">
 <label>Catatan (boleh kosong)</label><input id="fCatatan" placeholder="mis. diskon 60%, Mall, laris">
 <p><button onclick="tambah()" style="width:100%">Simpan ke Bank Link</button></p>
@@ -75,22 +75,63 @@ label{font-size:13px;color:#e8bfa3;display:block;margin:8px 0 4px}
 </div>
 </main><div id="toast"></div>
 <script>
-const KATEGORI=["Pakaian Wanita","Ibu & Anak","Kecantikan","Perawatan Tubuh","Sepatu & Sandal","Tas & Dompet","Elektronik","Dapur & Rumah","Makanan & Minuman","Kesehatan","Mainan & Edukasi","Aksesoris","Pakaian Pria","Olahraga & Outdoor","Hewan Peliharaan","Lainnya"];
-const SEED=[
+const KATALOG={
+"Pakaian Wanita":["Dress Wanita","Blouse & Kemeja Wanita","Kaos Wanita","Celana Wanita","Rok Wanita","Jeans Wanita","Legging Wanita","Sweater & Cardigan Wanita","Jaket Wanita","Setelan Wanita","Piyama Wanita","Pakaian Dalam Wanita","Bra Wanita","Celana Dalam Wanita","Kaos Kaki Wanita"],
+"Pakaian Pria":["Kaos Pria","Kemeja Pria","Kaos Polo Pria","Celana Chino Pria","Celana Pendek Pria","Jaket & Hoodie Pria","Sweater Pria","Setelan Pria","Piyama Pria","Celana Dalam & Boxer Pria","Singlet Pria","Kaos Kaki Pria","Jas & Blazer Pria","Celana Formal Pria"],
+"Fashion Muslim":["Hijab Instan","Hijab Segi Empat","Pashmina","Gamis","Abaya","Mukena","Baju Koko","Sarung","Peci","Setelan Muslim","Tunik Muslim","Inner Hijab & Ciput","Sajadah","Tasbih","Perlengkapan Haji & Umrah"],
+"Fashion Anak":["Baju Anak Laki-laki","Baju Anak Perempuan","Celana Anak","Dress Anak","Setelan Anak","Piyama Anak","Jaket Anak","Pakaian Dalam Anak","Kaos Kaki Anak","Baju Muslim Anak","Seragam Sekolah"],
+"Ibu & Anak":["Popok Bayi","Tisu Basah Bayi","Botol Susu","Pompa ASI","Baju Bayi","Selimut Bayi","Gendongan Bayi","Stroller","Bouncer Bayi","Mainan Bayi","Perlengkapan MPASI","Skincare Bayi","Baju Hamil","Bra Menyusui","Korset Pasca Melahirkan"],
+"Kecantikan":["Serum Wajah","Sunscreen","Moisturizer","Facial Wash","Toner Wajah","Masker Wajah","Lipstik Lip Cream Lip Tint","Foundation & Cushion","Bedak Wajah","Blush On","Eyeshadow","Eyeliner & Mascara","Makeup Remover","Brush & Alat Makeup","Kutek & Kuku Palsu"],
+"Perawatan Tubuh":["Body Lotion","Body Wash & Sabun Mandi","Body Scrub","Deodoran","Hand Cream","Perawatan Kaki","Sabun Brightening","Minyak Pijat","Perawatan Intim","Alat Cukur","Waxing","Kapas & Cotton Bud"],
+"Perawatan Rambut":["Shampo","Conditioner","Hair Mask","Hair Oil & Serum Rambut","Hair Tonic","Pewarna Rambut","Catokan Rambut","Hair Dryer","Sisir Rambut","Aksesoris Rambut","Wig & Hair Extension"],
+"Parfum":["Parfum Wanita","Parfum Pria","Parfum Unisex","Body Mist","Parfum Roll On","Parfum Decant & Tester"],
+"Kesehatan":["Vitamin & Suplemen","Madu & Herbal","Minyak Angin & Balsem","Masker Kesehatan","Hand Sanitizer","Alat Pijat","Timbangan Badan","Termometer","Plester & Perban","Kacamata Kesehatan","Lensa Kontak","Alat Kesehatan Rumahan"],
+"Sepatu & Sandal":["Sneakers Pria","Sneakers Wanita","Sepatu Lari","Sepatu Sekolah","Sepatu Formal","Heels Wanita","Flat Shoes","Sandal Pria","Sandal Wanita","Sandal Anak","Boots","Perawatan Sepatu","Insole Sepatu"],
+"Tas & Dompet":["Tas Wanita","Tas Selempang","Ransel","Tas Kerja & Laptop","Dompet Pria","Dompet Wanita","Tas Anak","Tote Bag","Clutch","Tas Pinggang","Gantungan Tas"],
+"Koper & Travel":["Koper","Tas Travel","Organizer Koper","Bantal Leher","Penutup Mata Tidur","Adaptor Travel","Botol Minum Travel","Payung","Timbangan Koper","Pouch Travel"],
+"Aksesoris Fashion":["Kacamata Fashion","Topi","Ikat Pinggang","Syal","Sarung Tangan","Dasi","Bros","Jepit Rambut","Bandana","Masker Fashion"],
+"Perhiasan & Jam":["Kalung","Gelang","Cincin","Anting","Jam Tangan Pria","Jam Tangan Wanita","Jam Dinding","Perhiasan Anak","Kotak Perhiasan"],
+"Elektronik":["Smartphone","Tablet","TV","Speaker Bluetooth","Headphone & TWS","Smartwatch","Kamera","Drone","Konsol Game","Proyektor","Kipas Angin Elektronik"],
+"HP & Aksesoris Gadget":["Casing HP","Tempered Glass","Charger HP","Kabel Data","Power Bank","Holder HP","Ring Light","Tripod HP","Earphone Kabel","Stylus Pen","Memory Card & Flashdisk"],
+"Komputer & Aksesoris":["Laptop","Mouse","Keyboard","Monitor","SSD & Hardisk","Webcam","Headset Gaming","Kursi Gaming","Meja Komputer","Printer","Tinta Printer","Router WiFi"],
+"Kantor & ATK":["Pulpen & Pensil","Buku Tulis","Kertas","Map & File","Stapler","Kalkulator","Papan Tulis","Alat Lukis","Cat Air","Perlengkapan Sekolah","Stempel & Label"],
+"Dapur & Rumah":["Panci & Wajan","Pisau Dapur","Talenan","Rak Piring","Wadah Makanan","Botol Minum","Termos","Sendok Garpu","Piring & Gelas","Organizer Dapur","Timbangan Dapur","Kompor Portable"],
+"Peralatan Rumah Tangga":["Rice Cooker","Blender","Air Fryer","Oven","Microwave","Kulkas","Mesin Cuci","AC","Vacuum Cleaner","Setrika","Dispenser","Water Heater","Lampu Rumah"],
+"Furnitur":["Sofa","Meja","Kursi","Lemari","Rak Buku & Sepatu","Kasur","Bantal & Guling","Cermin","Meja Rias","Karpet","Gorden","Dekorasi Dinding","Tanaman Hias Artificial"],
+"Tekstil Rumah":["Sprei","Bed Cover","Selimut","Handuk","Keset","Taplak Meja","Sarung Bantal","Kain Bahan","Benang & Alat Jahit"],
+"Perbaikan Rumah & Perkakas":["Bor Listrik","Obeng Set","Tang","Palu","Meteran","Cat Tembok","Lampu LED","Kabel Listrik","Keran Air","Shower","Kunci Pintu","Lem & Perekat","Tangga"],
+"Kebersihan Rumah":["Deterjen","Pewangi Pakaian","Sabun Cuci Piring","Pembersih Lantai","Sapu & Pel","Lap Microfiber","Tempat Sampah","Kantong Sampah","Pengharum Ruangan","Anti Nyamuk","Tisu"],
+"Makanan & Minuman":["Camilan & Keripik","Biskuit","Cokelat","Kopi","Teh","Minuman Instan","Sambal","Bumbu Instan","Mie Instan","Makanan Kaleng","Buah Kering & Kacang","Susu UHT","Hampers Makanan","Makanan Frozen"],
+"Olahraga & Outdoor":["Jersey Olahraga","Legging Olahraga","Matras Yoga","Dumbbell","Resistance Band","Bola","Raket","Sepeda & Aksesoris","Tenda Camping","Tas Gunung","Senter Outdoor","Alat Pancing","Perlengkapan Renang","Perlengkapan Bela Diri"],
+"Otomotif & Motor":["Helm","Jas Hujan","Sarung Tangan Motor","Holder HP Motor","Lampu LED Motor & Mobil","Oli Mesin","Ban Kendaraan","Aki Kendaraan","Sparepart Motor","Sparepart Mobil","Aksesoris Interior Mobil","Parfum Mobil","Vacuum Mobil","Cover Motor & Mobil","Kunci Pengaman Kendaraan"],
+"Mainan & Edukasi":["Mainan Anak","Boneka","Blocks & Lego","Puzzle","Mobil Remote","Mainan Edukasi","Alat Musik Anak","Board Game","Kartu Koleksi","Action Figure"],
+"Hobi & Koleksi":["Alat Musik","Gitar & Aksesoris","Kamera Film","Koleksi Koin & Prangko","Tanaman & Bibit","Alat Berkebun","Kerajinan Tangan","Perlengkapan Melukis","Game & Konsol"],
+"Buku & Media":["Novel","Buku Pelajaran","Buku Anak","Komik & Manga","Majalah","Al-Quran & Buku Agama","CD & Vinyl"],
+"Hewan Peliharaan":["Makanan Kucing","Makanan Anjing","Pasir Kucing","Kandang Hewan","Mainan Hewan","Shampo Hewan","Vitamin Hewan","Makanan Burung","Makanan Ikan","Akuarium & Filter","Tali & Kalung Hewan"],
+"Produk Digital & Voucher":["Voucher Belanja","Voucher Makanan","Voucher Game","Voucher Streaming","Software & Aplikasi"],
+"Tiket & Layanan":["Tiket Wisata","Tiket Transportasi","Voucher Hotel","Voucher Salon & Spa","Voucher Restoran","Kelas Online"],
+"Lainnya":["Hampers & Kado","Souvenir","Perlengkapan Pesta","Perlengkapan Pernikahan","Produk Musiman Lebaran & Natal"]
+};
+const KATEGORI=Object.keys(KATALOG);
+const CELANA_CONTOH={id:"celana-contoh-1",nama:"Celana Jeans Panjang Pria Model Regular Fit Korean Style Warna Biru Muda, Biru Tua, Ukuran 28–38",kategori:"Pakaian Pria",harga:169000,komisi:10,link:"",foto:"https://down-id.img.susercontent.com/file/id-11134207-7ra0g-mcxabkic9qrc4a",catatan:"CONTOH LENGKAP — harga Rp169.000–179.000; komisi 10% contoh kisaran fashion 8–10%, cek angka asli di aplikasi; denim tebal adem, regular fit, ukuran 28–38; link affiliate isi sendiri",ts:Date.now()};
+
+const SEED_AWAL=[
 ["Vaseline UV Extra Brightening Twinpack 2x400ML","Perawatan Tubuh",85600,0,"","","diskon 37%"],
 ["BEAUTY TALK AHA Collagen Body Booster 100ML","Perawatan Tubuh",19250,0,"","","diskon 65%"],
 ["HARVA Shampoo Ginseng 600ML","Perawatan Tubuh",27125,0,"","","diskon 67%"],
-["Hampers Kado Cowok LSgiftbox","Aksesoris",19999,0,"","","diskon 75%"],
+["Hampers Kado Cowok LSgiftbox","Aksesoris Fashion",19999,0,"","","diskon 75%"],
 ["IBS Brightening Face Wash For Men","Kecantikan",24519,0,"","","diskon 67%"],
 ["Kaos Polo Waffle Winara 2 Pcs","Pakaian Pria",106650,0,"","","diskon 64%"],
 ["Parfum Scent Lovella Aghniya","Kecantikan",10000,0,"","","diskon 60%"],
 ["Jelly Color Case Samsung","Elektronik",20499,0,"","","diskon 52%"],
 ["FOOTER Spray Anti Bau Kaki/Sepatu","Kesehatan",10395,0,"","","diskon 31%"],
 ["KINOKI Detox Foot Pads","Kesehatan",0,0,"","",""]
-].map((a,i)=>({id:"seed"+i,nama:a[0],kategori:a[1],harga:a[2],komisi:a[3],link:a[4],foto:a[5],catatan:a[6],ts:Date.now()-i}));
+].map((a,i)=>({id:"seed"+i,nama:a[0],kategori:a[1],harga:a[2],komisi:a[3],link:a[4],foto:a[5],catatan:a[6],ts:Date.now()-1000-i}));
+const SEED=[CELANA_CONTOH,...SEED_AWAL,...Object.entries(KATALOG).flatMap(([kat,names],ki)=>names.map((nama,ni)=>({id:"katalog-"+ki+"-"+ni,nama,kategori:kat,harga:0,komisi:0,link:"",foto:"",catatan:"Slot TikTok Shop — isi link affiliate, harga & komisi asli dari aplikasi",ts:Date.now()-10000-ki*100-ni})))];
 let data;
 try{data=JSON.parse(localStorage.getItem("bankLinkAffiliate")||"null")}catch(e){data=null}
 if(!Array.isArray(data)){data=SEED;simpan()}
+if(!localStorage.getItem("bankLinkKatalogV2")){data.forEach(d=>{if(d.kategori==="Aksesoris")d.kategori="Aksesoris Fashion"});const ada=new Set(data.map(d=>(d.nama+"|"+d.kategori).toLowerCase()));SEED.forEach(x=>{if(!ada.has((x.nama+"|"+x.kategori).toLowerCase()))data.push(x)});localStorage.setItem("bankLinkKatalogV2","1");simpan()}
 let katAktif="Semua";
 function simpan(){localStorage.setItem("bankLinkAffiliate",JSON.stringify(data))}
 function rp(n){return n?("Rp"+Number(n).toLocaleString("id-ID")):"—"}
