@@ -183,18 +183,19 @@ function downloadVideo(id){
   document.body.appendChild(a);a.click();a.remove();
   toast("Video didownload ⬇️");return;
  }
- const teks=teksMintaVideo(d,"Buatkan");
- if(navigator.clipboard)navigator.clipboard.writeText(teks);
+ bukaIssueTukar(d,"Buatkan");
+ // Issue TUKAR-VIDEO dibuka di tab baru
  d.mintaTukar=true;simpan();render();
- alert("🎬 Video produk ini belum ada di bank.\n\nTeks permintaan sudah tersalin — tempel ke chat Muse, Muse langsung carikan videonya di TikTok untuk produk yang sama, edit 9:16 speed 1,2 watermark bajupologiardano, lalu isikan ke sini.\n\n"+teks);
+ alert("🎬 Video produk ini belum ada di bank.\n\nForm Issue TUKAR-VIDEO dibuka di tab baru — klik Submit new issue, GitHub Actions langsung carikan videonya di TikTok untuk produk yang sama, edit 9:16 speed 1,2 watermark bajupologiardano, lalu isikan ke sini.\n\n"+teks);
 }
-function tukarVideo(id){
- const d=data.find(x=>x.id===id);
- if(!confirm("Tukar video baru untuk:\n"+d.nama+"\n\nMuse akan carikan video lain di TikTok untuk produk yang sama."))return;
- const teks=teksMintaVideo(d,"Tukar");
- if(navigator.clipboard)navigator.clipboard.writeText(teks);
+function bukaIssueTukar(d,jenis){const judul="TUKAR-VIDEO: "+d.nama;const isi=teksMintaVideo(d,jenis)+String.fromCharCode(10,10)+"GitHub Actions: cari video lain produk yang sama di TikTok, edit 9:16 speed 1,2 watermark bajupologiardano, ganti stok-video/"+(d.productId||"")+".mp4, lalu tutup Issue ini.";window.open("https://github.com/rahmad-travel/bank-link-affiliate/issues/new?title="+encodeURIComponent(judul)+"&body="+encodeURIComponent(isi),"_blank")}function tukarVideo(id){
+ function tukarVideo(id){
+  const d=data.find(x=>x.id===id);
+ if(!confirm("Tukar video baru untuk:\n"+d.nama+"\n\nGitHub Actions akan carikan video lain di TikTok untuk produk yang sama. Form Issue dibuka terisi otomatis; klik Submit new issue."))return;
+ bukaIssueTukar(d,"Tukar");
+ // Issue TUKAR-VIDEO dibuka di tab baru
  d.mintaTukar=true;d.dipakai=false;simpan();render();
- alert("🔄 Siap ditukar!\n\nTeks permintaan sudah tersalin — tempel ke chat Muse sekarang, Muse langsung cari video baru di TikTok untuk produk yang sama dan menggantinya di bank ini.\n\n"+teks);
+ alert("🔄 Siap ditukar!\n\nForm Issue TUKAR-VIDEO dibuka di tab baru — klik Submit new issue, GitHub Actions langsung cari video baru di TikTok untuk produk yang sama dan menggantinya di bank ini.");void("\n\n"+teks);
 }
 function salinCaption(id){const d=data.find(x=>x.id===id);navigator.clipboard.writeText((d.caption||d.nama)+(d.linkShopee?"\n🛒 Shopee: "+d.linkShopee:"")).then(()=>toast("Caption tersalin ✅"))}
 function salinShopee(id){const d=data.find(x=>x.id===id);navigator.clipboard.writeText(d.linkShopee).then(()=>toast("Link Shopee tersalin ✅"))}
