@@ -1,0 +1,118 @@
+name: Tukar Video Otomatis
+
+# Cara pakai: buat Issue dengan judul diawali "TUKAR-VIDEO" dan isi:
+#   Produk: <nama produk>
+#   Kategori: <kategori>
+#   Toko: <nama toko>
+#   Product ID TikTok: <angka>
+# Workflow mencari video lain produk yang sama di TikTok, mengeditnya
+# (9:16, speed 1,2, watermark bajupologiardano), mengganti berkas di
+# stok-video/, commit, lalu mengomentari dan menutup Issue.
+# Hanya Issue dari pemilik repo yang diproses.
+
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      produk:
+        description: "Nama produk"
+        required: true
+        type: string
+      product_id:
+        description: "Product ID TikTok"
+        required: true
+        type: string
+      kategori:
+        description: "Kategori"
+        required: false
+        type: string
+      toko:
+        description: "Nama toko"
+        required: false
+        type: string
+      dry_run:
+        description: "Hanya cari kandidat, jangan ganti video"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: tukar-video
+  cancel-in-progress: false
+
+jobs:
+  tukar:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, 'TUKAR-VIDEO') &&
+       github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_TITLE: ${{ github.event.issue.title }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      INPUT_PRODUK: ${{ inputs.produk }}
+      INPUT_PRODUCT_ID: ${{ inputs.product_id }}
+      INPUT_KATEGORI: ${{ inputs.kategori }}
+      INPUT_TOKO: ${{ inputs.toko }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      RESULT_FILE: /tmp/tukar-result.md
+    steps:
+      - name: Ambil repo
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python dan yt-dlp
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang yt-dlp dan cek ffmpeg
+        run: |
+          pip install --quiet --upgrade yt-dlp
+          ffmpeg -version | head -1
+          yt-dlp --version
+
+      - name: Cari dan tukar video
+        id: tukar
+        continue-on-error: true
+        run: python3 .github/scripts/tukar_video.py
+
+      - name: Commit hasil tukar
+        if: steps.tukar.outcome == 'success' && env.DRY_RUN != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk di-commit."
+          else
+            git commit -m "$(head -1 /tmp/tukar-commit.txt 2>/dev/null || echo 'Tukar video otomatis')"
+            git push
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
+
+      - name: Komentari dan tutup Issue (berhasil)
+        if: steps.tukar.outcome == 'success' && env.ISSUE_NUMBER != ''
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body-file "$RESULT_FILE"
+          gh issue close "$ISSUE_NUMBER" --reason completed
+
+      - name: Komentari Issue (gagal)
+        if: steps.tukar.outcome == 'failure' && env.ISSUE_NUMBER != ''
+        run: |
+          if [ ! -s "$RESULT_FILE" ]; then
+            echo "Workflow gagal tanpa keterangan. Lihat log Actions." > "$RESULT_FILE"
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body-file "$RESULT_FILE"
+
+      - name: Tandai run gagal bila tukar gagal
+        if: steps.tukar.outcome == 'failure'
+        run: exit 1
