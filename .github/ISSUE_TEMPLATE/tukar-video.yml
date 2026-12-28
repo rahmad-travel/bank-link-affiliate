@@ -1,0 +1,32 @@
+name: Tukar Video Otomatis
+description: Minta GitHub Actions mencarikan dan menukar video stok produk ini dari TikTok.
+title: "TUKAR-VIDEO: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub Actions akan mencari video lain untuk produk yang sama di TikTok, mengeditnya (9:16, speed 1,2, watermark bajupologiardano), mengganti berkas di stok-video/, lalu mengomentari dan menutup Issue ini. Hanya Issue dari pemilik repo yang diproses.
+  - type: input
+    id: produk
+    attributes:
+      label: Produk
+      placeholder: Nama produk persis seperti di bank link
+    validations:
+      required: true
+  - type: input
+    id: kategori
+    attributes:
+      label: Kategori
+      placeholder: Contoh Baju Koko
+  - type: input
+    id: toko
+    attributes:
+      label: Toko
+      placeholder: Nama toko TikTok
+  - type: input
+    id: product-id
+    attributes:
+      label: Product ID TikTok
+      placeholder: Contoh 1734567890123456789
+    validations:
+      required: true
