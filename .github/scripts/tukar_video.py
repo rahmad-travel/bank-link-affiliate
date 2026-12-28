@@ -191,7 +191,7 @@ def perbarui_index(pid, produk, kategori, toko):
                             json.dumps(entri, ensure_ascii=False) + ",", 1)
     teks = re.sub(r'const CACHE_V="[^"]*"',
                   'const CACHE_V="' + str(int(time.time())) + '"', teks, 1)
-    idx.write_text(teks, encoding="utf-8")
+    teks = re.sub(r"bankLinkStokV3(?:-\d+)?", "bankLinkStokV3-" + str(int(time.time())), teks); teks = re.sub(r"bankLinkStokV4(?:-\d+)?", "bankLinkStokV4-" + str(int(time.time())), teks); idx.write_text(teks, encoding="utf-8")
 
 
 def main():
