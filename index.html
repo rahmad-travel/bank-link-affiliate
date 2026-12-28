@@ -75,7 +75,7 @@ label{font-size:13px;color:#e8bfa3;display:block;margin:8px 0 4px}
 <p><button class="alt" style="width:100%" onclick="salinSemua()">📋 Salin Semua Link Siap Pakai</button></p>
 </div>
 </main><div id="toast"></div>
-<script>window.addEventListener("error",function(e){document.title="ERR:"+e.message+" @"+e.lineno+":"+e.colno});</script><script>
+<script>
 const KATALOG={
 "Pakaian Wanita":["Dress Wanita","Blouse & Kemeja Wanita","Kaos Wanita","Celana Wanita","Rok Wanita","Jeans Wanita","Legging Wanita","Sweater & Cardigan Wanita","Jaket Wanita","Setelan Wanita","Piyama Wanita","Pakaian Dalam Wanita","Bra Wanita","Celana Dalam Wanita","Kaos Kaki Wanita"],
 "Pakaian Pria":["Kaos Pria","Kemeja Pria","Kaos Polo Pria","Celana Chino Pria","Celana Pendek Pria","Jaket & Hoodie Pria","Sweater Pria","Setelan Pria","Piyama Pria","Celana Dalam & Boxer Pria","Singlet Pria","Kaos Kaki Pria","Jas & Blazer Pria","Celana Formal Pria"],
@@ -188,7 +188,7 @@ function downloadVideo(id){
  d.mintaTukar=true;simpan();render();
  alert("🎬 Video produk ini belum ada di bank.\n\nForm Issue TUKAR-VIDEO dibuka di tab baru — klik Submit new issue, Muse akan memantau selama 15 menit dan carikan videonya di TikTok untuk produk yang sama, edit 9:16 speed 1,2 watermark bajupologiardano, lalu isikan ke sini.\n\n"+"");
 }
-function bukaIssueTukar(d,jenis){const judul="TUKAR-VIDEO: "+d.nama;const isi=teksMintaVideo(d,jenis)+String.fromCharCode(10,10)+"GitHub Actions: cari video lain produk yang sama di TikTok, edit 9:16 speed 1,2 watermark bajupologiardano, ganti stok-video/"+(d.productId||"")+".mp4, lalu tutup Issue ini.";window.open("https://github.com/rahmad-travel/bank-link-affiliate/issues/new?title="+encodeURIComponent(judul)+"&body="+encodeURIComponent(isi),"_blank")}function tukarVideo(id){
+function bukaIssueTukar(d,jenis){const judul="TUKAR-VIDEO: "+d.nama;const isi=teksMintaVideo(d,jenis)+String.fromCharCode(10,10)+"GitHub Actions: cari video lain produk yang sama di TikTok, edit 9:16 speed 1,2 watermark bajupologiardano, ganti stok-video/"+(d.productId||"")+".mp4, lalu tutup Issue ini.";window.open("https://github.com/rahmad-travel/bank-link-affiliate/issues/new?title="+encodeURIComponent(judul)+"&body="+encodeURIComponent(isi),"_blank")}
  function tukarVideo(id){
   const d=data.find(x=>x.id===id);
  if(!confirm("Tukar video baru untuk:\n"+d.nama+"\n\nMuse akan memantau selama 15 menit dan carikan video lain di TikTok untuk produk yang sama. Form Issue dibuka terisi otomatis; klik Submit new issue."))return;
