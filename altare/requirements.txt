@@ -1,2 +1,3 @@
-yt-dlp
-imageio-ffmpeg
+# Sengaja kosong: server.py hanya pakai Python stdlib.
+# yt-dlp/ffmpeg hanya untuk fitur Tukar dan dipasang lazy saat pertama dipakai,
+# supaya instalasi/Start di Altare tidak pernah crash karena dependensi.

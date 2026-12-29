@@ -12,11 +12,24 @@ from urllib.parse import urlparse, unquote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("DATA_DIR", os.path.join(BASE, "data"))
+try:
+    os.makedirs(DATA, exist_ok=True)
+    _probe = os.path.join(DATA, ".write-test")
+    with open(_probe, "w") as _f: _f.write("ok")
+    os.remove(_probe)
+except Exception:
+    # Disk app read-only / DATA_DIR tidak bisa ditulis: jangan crash saat Start.
+    import tempfile
+    DATA = os.path.join(tempfile.gettempdir(), "bank-link-affiliate-data")
+    os.makedirs(DATA, exist_ok=True)
 STOK_BUNDLE = os.path.join(BASE, "stok-video")
 if not os.path.isdir(STOK_BUNDLE) and os.path.isdir(os.path.join(BASE, "..", "stok-video")):
     STOK_BUNDLE = os.path.normpath(os.path.join(BASE, "..", "stok-video"))
 STOK_DATA = os.path.join(DATA, "stok-video")
-PORT = int(os.environ.get("PORT", "8080"))
+try:
+    PORT = int(os.environ.get("PORT", "8080"))
+except Exception:
+    PORT = 8080
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "").strip()
 FONT = os.path.join(BASE, "DejaVuSans-Bold.ttf")
 if not os.path.isfile(FONT):
@@ -29,10 +42,49 @@ def ffmpeg_exe():
         import imageio_ffmpeg
         return imageio_ffmpeg.get_ffmpeg_exe()
     except Exception:
-        return "ffmpeg"
+        return None
+
+def yt_dlp_ok():
+    try:
+        import yt_dlp  # noqa
+        return True
+    except Exception:
+        return shutil.which("yt-dlp") is not None
 
 FFMPEG = ffmpeg_exe()
-YTDLP = [sys.executable, "-m", "yt_dlp"]
+YTDLP = [sys.executable, "-m", "yt_dlp"] if yt_dlp_ok() else ["yt-dlp"]
+_tools_tried = False
+
+def ensure_tools():
+    """yt-dlp/ffmpeg HANYA untuk fitur Tukar, bukan untuk Start.
+    requirements.txt sengaja kosong (stdlib saja) supaya instalasi di
+    Altare tidak pernah crash. Saat Tukar pertama kali ditekan dan alat
+    belum ada, coba pasang sekali; gagal pun server tetap hidup dan
+    video lama tetap dipakai."""
+    global FFMPEG, YTDLP, _tools_tried
+    if yt_dlp_ok() and FFMPEG:
+        YTDLP = [sys.executable, "-m", "yt_dlp"]
+        return True
+    if _tools_tried:
+        return yt_dlp_ok() and bool(FFMPEG)
+    _tools_tried = True
+    pkgs = []
+    if not yt_dlp_ok(): pkgs.append("yt-dlp")
+    if not FFMPEG: pkgs.append("imageio-ffmpeg")
+    for extra in ([], ["--break-system-packages"], ["--user"]):
+        try:
+            r = subprocess.run([sys.executable, "-m", "pip", "install", "-q",
+                                "--disable-pip-version-check", "--no-cache-dir"] + extra + pkgs,
+                               capture_output=True, text=True, timeout=600)
+            if r.returncode == 0:
+                break
+        except Exception:
+            pass
+    FFMPEG = ffmpeg_exe()
+    if yt_dlp_ok():
+        YTDLP = [sys.executable, "-m", "yt_dlp"]
+    return yt_dlp_ok() and bool(FFMPEG)
+
 os.makedirs(STOK_DATA, exist_ok=True)
 
 jobs = {}          # id -> dict
@@ -60,7 +112,10 @@ for j in jobs.values():
         j["status"] = "gagal"; j["pesan"] = "Server restart saat proses, klik Tukar lagi."
 
 def persist_jobs():
-    with jobs_lock: save_json(JOBS_FILE, jobs)
+    try:
+        with jobs_lock: save_json(JOBS_FILE, jobs)
+    except Exception:
+        pass  # jangan crash request hanya karena disk tidak bisa ditulis
 
 def set_job(jid, **kw):
     with jobs_lock:
@@ -122,12 +177,16 @@ def cari_kandidat(nama, product_id, toko=""):
     raise RuntimeError("Tidak ketemu video baru produk yang sama. " + " | ".join(errors[-2:]))
 
 def unduh(url, dest):
+    if not FFMPEG:
+        raise RuntimeError("ffmpeg belum tersedia di server.")
     r = run(YTDLP + [ "--no-warnings", "--ffmpeg-location", FFMPEG, "--max-filesize", "80M",
              "-f", "mp4/best[ext=mp4]/best", "-o", dest, url], timeout=300)
     if r.returncode != 0 or not os.path.exists(dest) or os.path.getsize(dest) < 50000:
         raise RuntimeError("Gagal unduh video TikTok: " + (r.stderr or "")[-200:])
 
 def edit_video(src, out, thumb):
+    if not FFMPEG:
+        raise RuntimeError("ffmpeg belum tersedia di server.")
     if shutil.which("ffprobe"):
         probe = run(["ffprobe","-v","error","-show_entries","stream=codec_type","-of","json",src], timeout=60)
         has_audio = '"audio"' in probe.stdout
@@ -154,6 +213,8 @@ def proses_job(jid):
     tmp_out = os.path.join(DATA, f"out-{jid}.mp4")
     tmp_thumb = os.path.join(DATA, f"out-{jid}.jpg")
     try:
+        if not ensure_tools():
+            raise RuntimeError("Alat tukar (yt-dlp/ffmpeg) belum bisa dipasang di server.")
         if job.get("videoUrl"):
             kandidat = [{"id": "manual", "url": job["videoUrl"], "title": nama}]
         else:
@@ -232,6 +293,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/health":
             self.send_json(200, {"ok": True, "app": "bank-link-affiliate-altare",
                                  "tokenWajib": bool(ADMIN_TOKEN),
+                                 "ytDlp": yt_dlp_ok(), "ffmpeg": bool(FFMPEG),
+                                 "versi": "stdlib-start-v2",
                                  "antri": sum(1 for j in jobs.values() if j["status"] in ("antri","proses"))})
         elif path == "/api/jobs":
             self.send_json(200, {"ok": True, "jobs": sorted(jobs.values(), key=lambda j: -j.get("created",0))[:20]})
